@@ -1,4 +1,5 @@
 import 'dart:ui' show PointerDeviceKind;
+
 import 'package:deadlock_guide/main.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -20,8 +21,10 @@ void main() {
       expect(h.skills.length, 4);
       expect(h.build.length, 2);
       expect(h.counter.length, 2);
-      expect(h.build.followedBy(h.counter).every((r) => ids.contains(r.itemId)),
-          true);
+      expect(
+        h.build.followedBy(h.counter).every((r) => ids.contains(r.itemId)),
+        true,
+      );
       expect((await rootBundle.load(h.portrait)).lengthInBytes, greaterThan(0));
       for (final a in h.skills) {
         expect((await rootBundle.load(a.icon)).lengthInBytes, greaterThan(0));
@@ -48,8 +51,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getStringList('favorites'), ['Haze']);
 
-    await tester.scrollUntilVisible(find.text('Metal Skin'), 200,
-        scrollable: find.byType(Scrollable));
+    await tester.scrollUntilVisible(
+      find.text('Metal Skin'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
     await tester.tap(find.text('Metal Skin'));
     await tester.pumpAndSettle();
     expect(find.text('Что даёт'), findsOneWidget);
@@ -103,8 +109,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Пасхалка Vyper открывается только при наведении',
-      (tester) async {
+  testWidgets('Пасхалка Vyper открывается только при наведении', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final heroes = (await tester.runAsync(loadHeroes))!;
@@ -141,5 +148,95 @@ void main() {
     ]) {
       expect((await rootBundle.load(path)).lengthInBytes, greaterThan(0));
     }
+  });
+  test('67 ивентовых предметов, локальные иконки и ограничения', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final event = await loadEventItems();
+    final normal = await loadItems();
+    expect(event.length, 67);
+    expect(event.map((i) => i.id).toSet().length, 67);
+    expect(
+      event
+          .map((i) => i.id)
+          .toSet()
+          .intersection(normal.map((i) => i.id).toSet()),
+      isEmpty,
+    );
+    expect(
+      [
+        for (var tier = 1; tier <= 4; tier++)
+          event.where((i) => i.tier == tier).length,
+      ],
+      [14, 16, 19, 18],
+    );
+    expect(event.where((i) => !i.brawlAvailable).length, 11);
+    for (final item in event) {
+      expect(item.event, isTrue);
+      expect(item.cost, 0);
+      expect(item.description, isNotEmpty);
+      expect((await rootBundle.load(item.icon)).lengthInBytes, greaterThan(0));
+    }
+  });
+
+  testWidgets('Вкладка Брокера, тиры, поиск и возврат в магазин', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final heroes = (await tester.runAsync(loadHeroes))!;
+    final items = (await tester.runAsync(loadItems))!;
+    final eventItems = (await tester.runAsync(loadEventItems))!;
+    await tester.pumpWidget(
+      Guide(heroes, prefs, items: items, eventItems: eventItems),
+    );
+    await tester.tap(find.text('Предметы'));
+    await tester.pumpAndSettle();
+    expect(find.text('В списке: 173'), findsOneWidget);
+    await tester.tap(find.text('Ивент · Брокер'));
+    await tester.pumpAndSettle();
+    expect(find.text('В списке: 67'), findsOneWidget);
+    await tester.tap(find.text('Тир 4'));
+    await tester.pumpAndSettle();
+    expect(find.text('В списке: 18'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'письмо санте');
+    await tester.pumpAndSettle();
+    expect(find.text('Найдено: 1 из 18'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Letter to Santa'), 150,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Letter to Santa'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('шесть минут'), findsOneWidget);
+    expect(find.text('Не выпадает в Street Brawl.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Магазин'));
+    await tester.tap(find.text('Магазин'));
+    await tester.pumpAndSettle();
+    expect(find.text('В списке: 173'), findsOneWidget);
+  });
+
+  testWidgets('Ивент на узком экране', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final heroes = (await tester.runAsync(loadHeroes))!;
+    final items = (await tester.runAsync(loadItems))!;
+    final eventItems = (await tester.runAsync(loadEventItems))!;
+    await tester.pumpWidget(
+      Guide(heroes, prefs, items: items, eventItems: eventItems),
+    );
+    await tester.tap(find.text('Предметы'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ивент · Брокер'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('Christmas Cracker'), 250,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Christmas Cracker'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

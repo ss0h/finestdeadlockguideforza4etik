@@ -1,7 +1,7 @@
 name: deadlock_guide
 description: Учебный справочник героев Deadlock
 publish_to: none
-version: 1.3.0+4
+version: 1.4.0+5
 environment:
   sdk: '>=3.4.0 <4.0.0'
 dependencies:
@@ -16,6 +16,8 @@ flutter:
   assets:
     - assets/heroes.json
     - assets/items.json
+    - assets/event_items.json
+    - assets/event/
     - assets/abilities/
     - assets/items/
     - assets/portraits/
