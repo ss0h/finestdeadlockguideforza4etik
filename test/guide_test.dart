@@ -98,6 +98,12 @@ void main() {
     await tester.pumpWidget(Guide(heroes, prefs, items: items));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName == 'assets/ui/deadlock_logo.png'),
+        findsOneWidget);
     await tester.enterText(find.byType(TextField), 'deadman danny');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Deadman Danny'));
@@ -144,6 +150,7 @@ void main() {
       'assets/scene/central_park.webp',
       'assets/scene/courtyard.webp',
       'assets/ui/soul.png',
+      'assets/ui/deadlock_logo.png',
       'assets/ui/vyper_easter.png',
     ]) {
       expect((await rootBundle.load(path)).lengthInBytes, greaterThan(0));
@@ -238,5 +245,16 @@ void main() {
     await tester.tap(find.text('Christmas Cracker'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+  test('Тексты справочника без длинных тире', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final path in [
+      'assets/heroes.json',
+      'assets/items.json',
+      'assets/event_items.json',
+    ]) {
+      final raw = await rootBundle.loadString(path);
+      expect(raw.contains(RegExp(r'[\u2013\u2014]')), isFalse, reason: path);
+    }
   });
 }

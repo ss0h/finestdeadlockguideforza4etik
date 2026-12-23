@@ -43,26 +43,26 @@ class Guide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'Deadlock Guide',
-    theme: ThemeData(
-      colorScheme: const ColorScheme.dark(
-        primary: brass,
-        onPrimary: background,
-        surface: surface,
-        onSurface: ink,
-        onSurfaceVariant: muted,
-        outline: line,
-      ),
-      scaffoldBackgroundColor: background,
-      dividerColor: line,
-      snackBarTheme: const SnackBarThemeData(
-        backgroundColor: ink,
-        contentTextStyle: TextStyle(color: background),
-      ),
-    ),
-    home: Catalog(heroes, items, prefs, eventItems: eventItems),
-  );
+        debugShowCheckedModeBanner: false,
+        title: 'Deadlock Guide',
+        theme: ThemeData(
+          colorScheme: const ColorScheme.dark(
+            primary: brass,
+            onPrimary: background,
+            surface: surface,
+            onSurface: ink,
+            onSurfaceVariant: muted,
+            outline: line,
+          ),
+          scaffoldBackgroundColor: background,
+          dividerColor: line,
+          snackBarTheme: const SnackBarThemeData(
+            backgroundColor: ink,
+            contentTextStyle: TextStyle(color: background),
+          ),
+        ),
+        home: Catalog(heroes, items, prefs, eventItems: eventItems),
+      );
 }
 
 enum Section { heroes, items, favorites }
@@ -85,8 +85,8 @@ class Catalog extends StatefulWidget {
 class _CatalogState extends State<Catalog> {
   final search = TextEditingController();
   final scroll = ScrollController();
-  late final favorites = (widget.prefs.getStringList('favorites') ?? <String>[])
-      .toSet();
+  late final favorites =
+      (widget.prefs.getStringList('favorites') ?? <String>[]).toSet();
   Section section = Section.heroes;
   String category = 'all';
   bool eventShop = false;
@@ -158,17 +158,16 @@ class _CatalogState extends State<Catalog> {
   }
 
   bool itemCategory(StoreItem i) => switch (category) {
-    'all' => true,
-    'brawl' => i.tier == 5,
-    _ => i.category == category && i.tier < 5,
-  };
+        'all' => true,
+        'brawl' => i.tier == 5,
+        _ => i.category == category && i.tier < 5,
+      };
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final margin = width > catalogWidth
-        ? (width - catalogWidth) / 2 + 20
-        : 20.0;
+    final margin =
+        width > catalogWidth ? (width - catalogWidth) / 2 + 20 : 20.0;
     final shop = section == Section.items;
     final saved = section == Section.favorites;
     final query = search.text.trim();
@@ -177,8 +176,8 @@ class _CatalogState extends State<Catalog> {
         .toList();
     final itemPool = eventShop
         ? widget.eventItems
-              .where((i) => eventTier == 0 || i.tier == eventTier)
-              .toList()
+            .where((i) => eventTier == 0 || i.tier == eventTier)
+            .toList()
         : widget.items.where(itemCategory).toList();
     final heroes = heroPool.where((h) => h.matches(query)).toList();
     final items = itemPool.where((i) => i.matches(query)).toList();
@@ -187,15 +186,15 @@ class _CatalogState extends State<Catalog> {
     final heading = shop
         ? 'Предметы'
         : saved
-        ? 'Избранное'
-        : 'Герои Deadlock';
+            ? 'Избранное'
+            : 'Герои Deadlock';
     final subtitle = shop
         ? eventShop
-              ? 'Подарки с подвохом, без траты душ.'
-              : 'Что брать, когда в кармане души.'
+            ? 'Подарки с подвохом, без траты душ.'
+            : 'Что брать, когда в кармане души.'
         : saved
-        ? 'Те, к кому хочется вернуться.'
-        : 'Кого пикнуть и что прожимать.';
+            ? 'Те, к кому хочется вернуться.'
+            : 'Кого пикнуть и что прожимать.';
     final twoColumns = width - margin * 2 >= 700;
     return Scaffold(
       body: Atmosphere(
@@ -325,9 +324,8 @@ class _CatalogState extends State<Catalog> {
                                       backgroundColor: surface,
                                       selectedColor: const Color(0xff593936),
                                       labelStyle: TextStyle(
-                                        color: eventTier == tier
-                                            ? holiday
-                                            : muted,
+                                        color:
+                                            eventTier == tier ? holiday : muted,
                                       ),
                                       onSelected: (_) =>
                                           setState(() => eventTier = tier),
@@ -390,8 +388,8 @@ class _CatalogState extends State<Catalog> {
                                 saved && favorites.isEmpty
                                     ? 'Избранное пока пусто'
                                     : shop
-                                    ? 'Предметы не найдены'
-                                    : 'Герои не найдены',
+                                        ? 'Предметы не найдены'
+                                        : 'Герои не найдены',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 20,
@@ -424,10 +422,10 @@ class _CatalogState extends State<Catalog> {
                         sliver: SliverGrid(
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: twoColumns ? 2 : 1,
-                                mainAxisExtent: width < 380 ? 110 : 92,
-                                crossAxisSpacing: 24,
-                              ),
+                            crossAxisCount: twoColumns ? 2 : 1,
+                            mainAxisExtent: width < 380 ? 110 : 92,
+                            crossAxisSpacing: 24,
+                          ),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) => shop
                                 ? _ItemRow(
@@ -463,104 +461,108 @@ class _ShopTab extends StatelessWidget {
   const _ShopTab(this.label, this.selected, this.onTap, {this.festive = false});
   @override
   Widget build(BuildContext context) => OutlinedButton(
-    onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: festive
-          ? holiday
-          : selected
-          ? brass
-          : muted,
-      backgroundColor: selected
-          ? (festive ? const Color(0xff452e2c) : const Color(0xff393328))
-          : surface,
-      side: BorderSide(
-        color: festive
-            ? const Color(0xffac615b)
-            : selected
-            ? brass
-            : line,
-      ),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(3)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      visualDensity: VisualDensity.compact,
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-      ),
-    ),
-  );
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: festive
+              ? holiday
+              : selected
+                  ? brass
+                  : muted,
+          backgroundColor: selected
+              ? (festive ? const Color(0xff452e2c) : const Color(0xff393328))
+              : surface,
+          side: BorderSide(
+            color: festive
+                ? const Color(0xffac615b)
+                : selected
+                    ? brass
+                    : line,
+          ),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(3)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          visualDensity: VisualDensity.compact,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      );
 }
 
 class _BrokerNotice extends StatelessWidget {
   const _BrokerNotice();
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: Color(0xff302624),
-      border: Border(left: BorderSide(color: holiday, width: 3)),
-    ),
-    padding: const EdgeInsets.all(12),
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Зимний Брокер · 22.12.2026',
-          style: TextStyle(color: holiday, fontWeight: FontWeight.w700),
+        decoration: const BoxDecoration(
+          color: Color(0xff302624),
+          border: Border(left: BorderSide(color: holiday, width: 3)),
         ),
-        SizedBox(height: 4),
-        Text(
-          'Временный ассортимент. В обычке и рейтинге по одному подарку на 7, 14, 21 и 28-й минутах. В Brawl — по подарку за раунд. Каждый предмет бесплатный, но с общим для ивента случайным штрафом к характеристикам.',
-          style: TextStyle(color: ink, fontSize: 13, height: 1.35),
+        padding: const EdgeInsets.all(12),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Зимний Брокер · 22.12.2026',
+              style: TextStyle(color: holiday, fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Предметы временные. В обычке и рейтинге Брокер даёт по подарку на 7, 14, 21 и 28-й минутах. В Brawl можно взять подарок каждый раунд. Души не нужны, но у каждой шмотки есть случайный штраф к характеристикам.',
+              style: TextStyle(color: ink, fontSize: 13, height: 1.35),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
-  borderRadius: BorderRadius.circular(4),
-  borderSide: BorderSide(color: color),
-);
+      borderRadius: BorderRadius.circular(4),
+      borderSide: BorderSide(color: color),
+    );
 
 class _Masthead extends StatelessWidget {
   const _Masthead();
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: line)),
-      color: background,
-    ),
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: catalogWidth - 40),
-        child: const SizedBox(
-          height: 55,
-          child: Row(
-            children: [
-              Icon(Icons.diamond_outlined, color: brass, size: 21),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'DEADLOCK GUIDE',
-                  style: TextStyle(
-                    fontSize: 13,
-                    letterSpacing: 2,
-                    fontWeight: FontWeight.w800,
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: line)),
+          color: background,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: catalogWidth - 40),
+            child: SizedBox(
+              height: 55,
+              child: Row(
+                children: [
+                  Image.asset('assets/ui/deadlock_logo.png',
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'DEADLOCK GUIDE',
+                      style: TextStyle(
+                        fontSize: 13,
+                        letterSpacing: 2,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _NavTab extends StatelessWidget {
@@ -570,36 +572,37 @@ class _NavTab extends StatelessWidget {
   const _NavTab(this.title, this.selected, this.onTap);
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Semantics(
-      selected: selected,
-      child: TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          foregroundColor: selected ? brass : muted,
-          shape: const RoundedRectangleBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          minimumSize: const Size(0, 44),
-        ),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? brass : Colors.transparent,
-                width: 2,
+        child: Semantics(
+          selected: selected,
+          child: TextButton(
+            onPressed: onTap,
+            style: TextButton.styleFrom(
+              foregroundColor: selected ? brass : muted,
+              shape: const RoundedRectangleBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              minimumSize: const Size(0, 44),
+            ),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? brass : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+              ),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
               ),
             ),
           ),
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _Art extends StatelessWidget {
@@ -608,17 +611,18 @@ class _Art extends StatelessWidget {
   const _Art(this.path, {this.fit = BoxFit.cover});
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: surface,
-    child: Image.asset(
-      path,
-      fit: fit,
-      alignment: Alignment.topCenter,
-      excludeFromSemantics: true,
-      errorBuilder: (_, __, ___) => const Center(
-        child: Icon(Icons.image_not_supported_outlined, color: muted, size: 25),
-      ),
-    ),
-  );
+        color: surface,
+        child: Image.asset(
+          path,
+          fit: fit,
+          alignment: Alignment.topCenter,
+          excludeFromSemantics: true,
+          errorBuilder: (_, __, ___) => const Center(
+            child: Icon(Icons.image_not_supported_outlined,
+                color: muted, size: 25),
+          ),
+        ),
+      );
 }
 
 /// Vyper's portrait has a deliberately hidden joke on desktop hover.
@@ -714,60 +718,61 @@ class _HeroRow extends StatelessWidget {
   const _HeroRow(this.hero, this.selected, this.open, this.toggle);
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: line)),
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        Expanded(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: open,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 66,
-                    height: 78,
-                    child: _HeroPortrait(hero, key: ValueKey(hero.name)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          hero.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            height: 1.05,
-                          ),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: line)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: open,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 66,
+                        height: 78,
+                        child: _HeroPortrait(hero, key: ValueKey(hero.name)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              hero.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                height: 1.05,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              hero.role,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  const TextStyle(color: muted, fontSize: 13),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          hero.role,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: muted, fontSize: 13),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.chevron_right, color: muted, size: 19),
+                    ],
                   ),
-                  const Icon(Icons.chevron_right, color: muted, size: 19),
-                ],
+                ),
               ),
             ),
-          ),
+            Star(selected, toggle),
+          ],
         ),
-        Star(selected, toggle),
-      ],
-    ),
-  );
+      );
 }
 
 class Star extends StatelessWidget {
@@ -776,12 +781,12 @@ class Star extends StatelessWidget {
   const Star(this.selected, this.toggle, {super.key});
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: selected ? 'Убрать из избранного' : 'В избранное',
-    onPressed: toggle,
-    isSelected: selected,
-    icon: const Icon(Icons.star_border, color: muted),
-    selectedIcon: const Icon(Icons.star, color: brass),
-  );
+        tooltip: selected ? 'Убрать из избранного' : 'В избранное',
+        onPressed: toggle,
+        isSelected: selected,
+        icon: const Icon(Icons.star_border, color: muted),
+        selectedIcon: const Icon(Icons.star, color: brass),
+      );
 }
 
 Color _itemColor(StoreItem item) {
@@ -799,173 +804,172 @@ class _ItemRow extends StatelessWidget {
   const _ItemRow(this.item, {required this.onTap});
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: line)),
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 67,
-              height: 67,
-              child: _Art(item.icon, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  _SoulPrice(item, fontSize: 13),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: muted, size: 19),
-          ],
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: line)),
         ),
-      ),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 67,
+                  height: 67,
+                  child: _Art(item.icon, fit: BoxFit.contain),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      _SoulPrice(item, fontSize: 13),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: muted, size: 19),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
-void showItem(BuildContext context, StoreItem item) =>
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => ItemDetails(item)));
+void showItem(BuildContext context, StoreItem item) => Navigator.of(context)
+    .push(MaterialPageRoute<void>(builder: (_) => ItemDetails(item)));
 
 class ItemDetails extends StatelessWidget {
   final StoreItem item;
   const ItemDetails(this.item, {super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: _bar('Предмет'),
-    body: Atmosphere(
-      scene: MapScene.courtyard,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 700),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+        appBar: _bar('Предмет'),
+        body: Atmosphere(
+          scene: MapScene.courtyard,
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(
-                          width: 94,
-                          height: 94,
-                          child: _Art(item.icon, fit: BoxFit.contain),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.name,
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.1,
-                                ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 94,
+                              height: 94,
+                              child: _Art(item.icon, fit: BoxFit.contain),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.name,
+                                    style: const TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  if (item.ru != item.name)
+                                    Text(
+                                      item.ru,
+                                      style: const TextStyle(color: muted),
+                                    ),
+                                  _SoulPrice(item, fontSize: 16),
+                                ],
                               ),
-                              const SizedBox(height: 5),
-                              if (item.ru != item.name)
-                                Text(
-                                  item.ru,
-                                  style: const TextStyle(color: muted),
-                                ),
-                              _SoulPrice(item, fontSize: 16),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Text(
+                          '${item.categoryName} · ${item.tier == 5 ? 'легендарный' : "тир ${item.tier}"} · ${item.active ? 'активный' : 'пассивный'}',
+                          style: TextStyle(color: _itemColor(item)),
+                        ),
+                        const Divider(height: 28),
+                        const _Heading('Что даёт'),
+                        const SizedBox(height: 8),
+                        Text(
+                          item.description,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.55,
+                            color: ink,
                           ),
                         ),
+                        if (item.event) ...[
+                          const SizedBox(height: 20),
+                          const Divider(height: 20),
+                          Text(
+                            'Ивент · Брокер · с ${item.tier * 7}:00',
+                            style: const TextStyle(
+                              color: holiday,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            item.brawlAvailable
+                                ? 'Может выпасть в Street Brawl.'
+                                : 'Не выпадает в Street Brawl.',
+                            style: const TextStyle(color: muted),
+                          ),
+                          if (item.eventNote.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              item.eventNote,
+                              style: const TextStyle(color: muted),
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Подарок занимает отдельный слот и получает случайный штраф. В обычном магазине не продаётся.',
+                            style: TextStyle(color: muted),
+                          ),
+                        ],
+                        if (item.tier == 5) ...[
+                          const SizedBox(height: 20),
+                          const Text(
+                            'Только в Street Brawl. В обычном магазине этого предмета нет.',
+                            style: TextStyle(color: muted),
+                          ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 22),
-                    Text(
-                      '${item.categoryName} · ${item.tier == 5 ? 'легендарный' : "тир ${item.tier}"} · ${item.active ? 'активный' : 'пассивный'}',
-                      style: TextStyle(color: _itemColor(item)),
-                    ),
-                    const Divider(height: 28),
-                    const _Heading('Что даёт'),
-                    const SizedBox(height: 8),
-                    Text(
-                      item.description,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        height: 1.55,
-                        color: ink,
-                      ),
-                    ),
-                    if (item.event) ...[
-                      const SizedBox(height: 20),
-                      const Divider(height: 20),
-                      Text(
-                        'Ивент · Брокер · с ${item.tier * 7}:00',
-                        style: const TextStyle(
-                          color: holiday,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item.brawlAvailable
-                            ? 'Может выпасть в Street Brawl.'
-                            : 'Не выпадает в Street Brawl.',
-                        style: const TextStyle(color: muted),
-                      ),
-                      if (item.eventNote.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          item.eventNote,
-                          style: const TextStyle(color: muted),
-                        ),
-                      ],
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Подарок занимает отдельный слот и получает случайный штраф. В обычном магазине не продаётся.',
-                        style: TextStyle(color: muted),
-                      ),
-                    ],
-                    if (item.tier == 5) ...[
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Только в Street Brawl. В обычном магазине этого предмета нет.',
-                        style: TextStyle(color: muted),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 AppBar _bar(String title, {List<Widget>? actions}) => AppBar(
-  backgroundColor: background,
-  surfaceTintColor: Colors.transparent,
-  title: Text(title, style: const TextStyle(fontSize: 15, color: muted)),
-  actions: actions,
-);
+      backgroundColor: background,
+      surfaceTintColor: Colors.transparent,
+      title: Text(title, style: const TextStyle(fontSize: 15, color: muted)),
+      actions: actions,
+    );
 
 class Details extends StatefulWidget {
   final Fighter fighter;
@@ -1122,61 +1126,61 @@ class _AbilityRow extends StatelessWidget {
   const _AbilityRow(this.skill, this.index);
   @override
   Widget build(BuildContext context) => Column(
-    children: [
-      const Divider(height: 1),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
+        children: [
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: _Art(skill.icon, fit: BoxFit.contain),
+                Column(
+                  children: [
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: _Art(skill.icon, fit: BoxFit.contain),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '$index',
+                      style: const TextStyle(color: brass, fontSize: 12),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  '$index',
-                  style: const TextStyle(color: brass, fontSize: 12),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        skill.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                        ),
+                      ),
+                      if (skill.ru != skill.name)
+                        Text(
+                          skill.ru,
+                          style: const TextStyle(color: muted, fontSize: 12),
+                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        skill.description,
+                        style: const TextStyle(
+                          color: muted,
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    skill.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 17,
-                    ),
-                  ),
-                  if (skill.ru != skill.name)
-                    Text(
-                      skill.ru,
-                      style: const TextStyle(color: muted, fontSize: 12),
-                    ),
-                  const SizedBox(height: 4),
-                  Text(
-                    skill.description,
-                    style: const TextStyle(
-                      color: muted,
-                      fontSize: 14,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
+          ),
+        ],
+      );
 }
 
 class _RecommendationRow extends StatelessWidget {
@@ -1185,51 +1189,51 @@ class _RecommendationRow extends StatelessWidget {
   const _RecommendationRow(this.recommendation, this.item);
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: () => showItem(context, item),
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: line)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 48,
-              height: 48,
-              child: _Art(item.icon, fit: BoxFit.contain),
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => showItem(context, item),
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: line)),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: _Art(item.icon, fit: BoxFit.contain),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                      ),
+                      Text(
+                        recommendation.reason,
+                        style: const TextStyle(
+                          color: muted,
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    recommendation.reason,
-                    style: const TextStyle(
-                      color: muted,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const Icon(Icons.chevron_right, color: muted, size: 18),
+              ],
             ),
-            const Icon(Icons.chevron_right, color: muted, size: 18),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _Heading extends StatelessWidget {
@@ -1237,10 +1241,10 @@ class _Heading extends StatelessWidget {
   const _Heading(this.text);
   @override
   Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-    ),
-  );
+        header: true,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+        ),
+      );
 }
